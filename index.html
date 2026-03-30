@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protection Juridique — Auto-formation</title>
+
+  <!-- Google Fonts : Fraunces (display) + Source Serif 4 (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,800;1,300&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       VARIABLES & RESET
+    ===================================================================== */
+    :root {
+      --ink:       #1a1814;
+      --paper:     #f8f5ef;
+      --cream:     #ede8de;
+      --accent:    #2b5ca8;
+      --accent-lt: #dce8f9;
+      --gold:      #c9a227;
+      --gold-lt:   #fdf3d5;
+      --red:       #c0392b;
+      --red-lt:    #fde8e6;
+      --green:     #1a7a42;
+      --green-lt:  #dff3e7;
+      --border:    #ccc7bb;
+      --shadow:    rgba(26,24,20,0.10);
+
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body:    'Source Serif 4', Georgia, serif;
+      --r: 6px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    /* =====================================================================
+       PRINT STYLES — génération PDF par window.print()
+    ===================================================================== */
+    @media print {
+      /* Masquer tout sauf le contenu de cours */
+      .progress-bar-wrap,
+      .site-header nav,
+      .qcm-block,
+      .pdf-btn-wrap,
+      .section-nav,
+      footer { display: none !important; }
+
+      body { background: #fff; color: #000; font-size: 12pt; line-height: 1.6; }
+      .course-section { page-break-before: always; border: none !important; box-shadow: none !important; }
+      .course-section:first-of-type { page-break-before: avoid; }
+      h1, h2, h3 { color: #000 !important; }
+      .callout, .example-box, .terrain-box, .principle-box, .comparison-table { border: 1px solid #ccc !important; }
+      a { color: #000; text-decoration: underline; }
+      .section-header { background: #f0f0f0 !important; color: #000 !important; }
+      table { border-collapse: collapse; width: 100%; }
+      td, th { border: 1px solid #ccc; padding: 6px; }
+    }
+
+    /* =====================================================================
+       PROGRESSION FIXÉE EN HAUT
+    ===================================================================== */
+    .progress-bar-wrap {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 24px;
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+
+    .progress-label {
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      letter-spacing: .06em;
+      white-space: nowrap;
+      opacity: .85;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(255,255,255,.2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold) 0%, #f0c040 100%);
+      border-radius: 99px;
+      transition: width .5s ease;
+    }
+
+    .progress-pct {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* =====================================================================
+       EN-TÊTE DU SITE
+    ===================================================================== */
+    .site-header {
+      margin-top: 47px; /* espace pour la barre de progression */
+      background: var(--ink);
+      color: var(--paper);
+      padding: 48px 40px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .site-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 22px,
+        rgba(255,255,255,.025) 22px,
+        rgba(255,255,255,.025) 23px
+      );
+      pointer-events: none;
+    }
+
+    .header-inner { max-width: 860px; margin: 0 auto; position: relative; }
+
+    .header-eyebrow {
+      display: inline-block;
+      font-size: .75rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 2px 10px;
+      border-radius: 3px;
+      margin-bottom: 18px;
+    }
+
+    .header-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .header-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 300;
+      font-size: 1.15rem;
+      opacity: .8;
+      margin-bottom: 28px;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: .84rem;
+      opacity: .7;
+    }
+
+    .header-meta span::before { content: '— '; }
+
+    /* =====================================================================
+       NAVIGATION
+    ===================================================================== */
+    .site-nav {
+      background: var(--cream);
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 47px;
+      z-index: 90;
+    }
+
+    .site-nav ul {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      padding: 0 20px;
+    }
+
+    .site-nav a {
+      display: block;
+      padding: 12px 16px;
+      font-size: .84rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: .03em;
+      border-bottom: 3px solid transparent;
+      transition: border-color .2s, color .2s;
+    }
+
+    .site-nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* =====================================================================
+       CONTENU PRINCIPAL
+    ===================================================================== */
+    .main-content {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* =====================================================================
+       SECTIONS DE COURS
+    ===================================================================== */
+    .course-section {
+      margin-bottom: 56px;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: 0 3px 18px var(--shadow);
+    }
+
+    .section-header {
+      background: var(--accent);
+      color: #fff;
+      padding: 22px 30px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .section-header.gold { background: var(--ink); }
+    .section-header.teal { background: #1d6b72; }
+    .section-header.violet { background: #4a3580; }
+
+    .section-num {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      opacity: .5;
+      line-height: 1;
+    }
+
+    .section-header-text h2 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .section-header-text p {
+      font-size: .82rem;
+      opacity: .8;
+      margin-top: 2px;
+    }
+
+    .section-body { padding: 30px 30px 26px; }
+
+    /* Titres dans sections */
+    .section-body h3 {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin: 28px 0 10px;
+      color: var(--accent);
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+    }
+
+    .section-body h3:first-child { margin-top: 0; }
+
+    .section-body h4 {
+      font-size: .95rem;
+      font-weight: 600;
+      margin: 18px 0 6px;
+      color: var(--ink);
+    }
+
+    .section-body p { margin-bottom: .9em; }
+
+    .section-body ul, .section-body ol {
+      padding-left: 1.4em;
+      margin-bottom: .9em;
+    }
+
+    .section-body li { margin-bottom: .35em; }
+
+    /* =====================================================================
+       ENCADRÉS PÉDAGOGIQUES
+    ===================================================================== */
+    .callout {
+      border-radius: var(--r);
+      padding: 16px 20px;
+      margin: 22px 0;
+      font-size: .95rem;
+    }
+
+    .callout-icon { font-size: 1.1rem; margin-right: 6px; }
+
+    .callout.example {
+      background: var(--gold-lt);
+      border-left: 4px solid var(--gold);
+    }
+
+    .callout.terrain {
+      background: var(--accent-lt);
+      border-left: 4px solid var(--accent);
+    }
+
+    .callout.principle {
+      background: var(--green-lt);
+      border-left: 4px solid var(--green);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: .88rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       TABLEAU COMPARATIF
+    ===================================================================== */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0;
+      font-size: .9rem;
+    }
+
+    .comparison-table th {
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-family: var(--font-display);
+      font-weight: 600;
+    }
+
+    .comparison-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .comparison-table tr:nth-child(even) td { background: var(--cream); }
+    .comparison-table tr:first-child th:first-child { border-radius: 4px 0 0 0; }
+    .comparison-table tr:first-child th:last-child  { border-radius: 0 4px 0 0; }
+
+    /* =====================================================================
+       OBJECTIFS
+    ===================================================================== */
+    .objectives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .obj-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 16px;
+      font-size: .9rem;
+      position: relative;
+    }
+
+    .obj-card::before {
+      content: '✔';
+      color: var(--green);
+      font-size: 1rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* =====================================================================
+       QCM
+    ===================================================================== */
+    .qcm-block {
+      background: var(--cream);
+      border-top: 2px dashed var(--border);
+      padding: 28px 30px;
+    }
+
+    .qcm-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+
+    .qcm-title::before {
+      content: '✎';
+      background: var(--gold);
+      color: #fff;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      flex-shrink: 0;
+    }
+
+    .qcm-question {
+      margin-bottom: 22px;
+    }
+
+    .qcm-question-text {
+      font-weight: 600;
+      font-size: .97rem;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .qcm-question-num {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      font-size: .72rem;
+      font-family: var(--font-display);
+      padding: 1px 7px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .qcm-options { display: flex; flex-direction: column; gap: 8px; }
+
+    .qcm-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      padding: 11px 15px;
+      cursor: pointer;
+      font-size: .93rem;
+      line-height: 1.5;
+      transition: border-color .15s, background .15s, transform .1s;
+      user-select: none;
+    }
+
+    .qcm-option:hover:not(.locked) {
+      border-color: var(--accent);
+      background: var(--accent-lt);
+      transform: translateX(3px);
+    }
+
+    /* État : mauvaise réponse */
+    .qcm-option.wrong {
+      background: var(--red-lt);
+      border-color: var(--red);
+      color: var(--red);
+      cursor: not-allowed;
+    }
+
+    .qcm-option.wrong::after {
+      content: ' ✗';
+      font-weight: 700;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* État : bonne réponse */
+    .qcm-option.correct {
+      background: var(--green-lt);
+      border-color: var(--green);
+      color: var(--green);
+      cursor: default;
+    }
+
+    .qcm-option.correct::after {
+      content: ' ✓';
+      font-weight: 700;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* Bloqué une fois validé */
+    .qcm-option.locked { cursor: default; }
+
+    .qcm-feedback {
+      font-size: .85rem;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .qcm-feedback.show { display: block; }
+    .qcm-feedback.correct-fb { background: var(--green-lt); color: var(--green); }
+
+    /* =====================================================================
+       BOUTON PDF
+    ===================================================================== */
+    .pdf-btn-wrap {
+      text-align: center;
+      padding: 30px;
+      display: none; /* affiché quand 100% */
+    }
+
+    .pdf-btn-wrap.visible { display: block; }
+
+    .pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gold);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 32px;
+      border-radius: 40px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(201,162,39,.35);
+      transition: transform .15s, box-shadow .15s;
+      text-decoration: none;
+    }
+
+    .pdf-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 26px rgba(201,162,39,.45); }
+    .pdf-btn-icon { font-size: 1.2rem; }
+
+    /* =====================================================================
+       FOOTER
+    ===================================================================== */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,.6);
+      text-align: center;
+      padding: 28px;
+      font-size: .82rem;
+    }
+
+    footer strong { color: rgba(255,255,255,.9); }
+
+    /* =====================================================================
+       RESPONSIVE
+    ===================================================================== */
+    @media (max-width: 640px) {
+      .site-header { padding: 30px 20px 24px; }
+      .section-body { padding: 20px 18px 18px; }
+      .qcm-block { padding: 20px 18px; }
+      .comparison-table { font-size: .8rem; }
+      .comparison-table th, .comparison-table td { padding: 7px 9px; }
+      .site-nav a { padding: 10px 10px; font-size: .78rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================================================
+       BARRE DE PROGRESSION FIXÉE
+  ====================================================================== -->
+  <div class="progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span class="progress-label">Progression du module</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-pct" id="progressPct">0 %</span>
+  </div>
+
+  <!-- =====================================================================
+       EN-TÊTE
+  ====================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <span class="header-eyebrow">Auto-formation · IRTS</span>
+      <h1 class="header-title">Protection Juridique<br>des Majeurs</h1>
+      <p class="header-subtitle">Sauvegarde de justice &middot; Curatelle &middot; Tutelle &middot; Droits des personnes</p>
+      <div class="header-meta">
+        <span>Public : Moniteurs éducateurs 2ème année</span>
+        <span>Durée estimée : 3 h</span>
+        <span>Loi du 5 mars 2007 &amp; réformes 2019</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       NAVIGATION
+  ====================================================================== -->
+  <nav class="site-nav" aria-label="Sections du cours">
+    <ul>
+      <li><a href="#intro">Introduction</a></li>
+      <li><a href="#sauvegarde">Sauvegarde</a></li>
+      <li><a href="#curatelle">Curatelle</a></li>
+      <li><a href="#tutelle">Tutelle</a></li>
+      <li><a href="#comparatif">Comparatif</a></li>
+      <li><a href="#droits">Droits</a></li>
+      <li><a href="#acteurs">Acteurs</a></li>
+      <li><a href="#moniteur">Rôle du ME</a></li>
+      <li><a href="#cas-pratique">Cas pratique</a></li>
+    </ul>
+  </nav>
+
+  <!-- =====================================================================
+       CONTENU PRINCIPAL
+  ====================================================================== -->
+  <main class="main-content">
+
+    <!-- ===================================================================
+         SECTION 1 — INTRODUCTION & CADRE LÉGAL
+    ==================================================================== -->
+    <article class="course-section" id="intro">
+      <div class="section-header">
+        <div class="section-num">01</div>
+        <div class="section-header-text">
+          <h2>Introduction &amp; Cadre légal</h2>
+          <p>Contexte, principes fondateurs, acteurs clés</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <h3>Objectifs pédagogiques de la séquence</h3>
+        <div class="objectives-grid">
+          <div class="obj-card">Comprendre les différences entre sauvegarde de justice, curatelle et tutelle</div>
+          <div class="obj-card">Identifier les situations nécessitant une mesure de protection</div>
+          <div class="obj-card">Connaître les droits et libertés des personnes protégées</div>
+          <div class="obj-card">Comprendre le rôle du moniteur éducateur dans l'accompagnement</div>
+        </div>
+
+        <h3>La loi du 5 mars 2007 : une réforme fondamentale</h3>
+        <p>
+          Avant la loi de 2007, le système de protection des majeurs était critiqué pour son manque de souplesse
+          et ses atteintes aux libertés individuelles. La loi du 5 mars 2007 portant réforme de la protection
+          juridique des majeurs a profondément remanié ce cadre.
+        </p>
+
+        <h4>Les quatre grands principes consacrés par cette loi :</h4>
+        <ul>
+          <li><strong>Le principe de nécessité :</strong> une mesure ne peut être prononcée que si elle est indispensable.</li>
+          <li><strong>Le principe de subsidiarité :</strong> on ne prononce une mesure que si la protection ne peut pas être assurée autrement (famille, procuration, mesure d'accompagnement).</li>
+          <li><strong>Le principe de proportionnalité :</strong> la mesure doit être adaptée à la situation réelle de la personne.</li>
+          <li><strong>Le respect de la dignité</strong> et des droits fondamentaux de la personne.</li>
+        </ul>
+
+        <div class="callout example">
+          <strong><span class="callout-icon">💡</span> Exemple concret</strong>
+          « Si M. Bernard, 65 ans, a besoin d'aide pour gérer son budget mais qu'il est parfaitement autonome
+          pour le reste, on ne va pas prononcer une tutelle. On va peut-être commencer par une mesure
+          d'accompagnement social personnalisé (MASP), ou une curatelle simple si nécessaire. »
+        </div>
+
+        <h3>Qui peut demander une mesure ?</h3>
+        <p>La demande peut être formulée par :</p>
+        <ul>
+          <li>La personne elle-même</li>
+          <li>Son conjoint ou concubin</li>
+          <li>Un proche (famille, entourage)</li>
+          <li>Le procureur de la République</li>
+        </ul>
+        <p>
+          C'est le <strong>juge des contentieux de la protection</strong> (anciennement juge des tutelles) qui
+          prononce la mesure, sur la base d'un certificat médical circonstancié rédigé par un médecin inscrit
+          sur une liste établie par le procureur de la République.
+        </p>
+
+        <h3>Mesures alternatives à la protection judiciaire</h3>
+        <p>
+          Avant d'ouvrir une mesure de protection, le juge vérifie que des dispositifs moins contraignants
+          ne peuvent pas suffire :
+        </p>
+        <ul>
+          <li><strong>La procuration notariale</strong> ou bancaire simple</li>
+          <li><strong>La mesure d'accompagnement social personnalisé (MASP)</strong> : aide contractuelle proposée par le Conseil Départemental</li>
+          <li><strong>La mesure d'accompagnement judiciaire (MAJ)</strong> : lorsque la MASP a échoué, le procureur peut saisir le juge</li>
+          <li><strong>Le mandat de protection future</strong> : acte notarié anticipé pour désigner son propre protecteur</li>
+          <li><strong>L'habilitation familiale</strong> : permet à un proche d'agir au nom de la personne sans ouverture d'une mesure judiciaire formelle</li>
+        </ul>
+
+      </div><!-- /section-body -->
+
+      <!-- QCM Section 1 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Section 1</div>
+
+        <!-- Q1 -->
+        <div class="qcm-question" data-section="s1">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q1</span> Quelle loi a réformé en profondeur la protection juridique des majeurs en France ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">La loi du 2 janvier 2002 rénovant l'action sociale</div>
+            <div class="qcm-option" data-val="b">La loi du 5 mars 2007 portant réforme de la protection juridique des majeurs</div>
+            <div class="qcm-option" data-val="c">La loi du 11 février 2005 pour l'égalité des droits et des chances</div>
+            <div class="qcm-option" data-val="d">La loi du 23 mars 2019 de programmation de la justice</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s1-q1">✓ Exact ! La loi du 5 mars 2007 a profondément remanié le cadre de la protection juridique des majeurs en consacrant les principes de nécessité, subsidiarité, proportionnalité et dignité.</div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="qcm-question" data-section="s1">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q2</span> Le principe de subsidiarité signifie que la mesure de protection :</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">Doit toujours être prononcée avant toute autre démarche</div>
+            <div class="qcm-option" data-val="b">Est automatiquement accordée sur demande médicale</div>
+            <div class="qcm-option" data-val="c">Ne doit être prononcée que si la protection ne peut pas être assurée autrement</div>
+            <div class="qcm-option" data-val="d">Remplace toujours les décisions de la famille</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s1-q2">✓ Exact ! La subsidiarité signifie qu'on n'ouvre une mesure judiciaire que si aucune autre solution (famille, procuration, MASP…) ne peut suffire.</div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="qcm-question" data-section="s1">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q3</span> Qui prononce une mesure de protection judiciaire des majeurs ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Le médecin traitant de la personne</div>
+            <div class="qcm-option" data-val="b">Le juge des contentieux de la protection</div>
+            <div class="qcm-option" data-val="c">Le directeur de l'établissement médico-social</div>
+            <div class="qcm-option" data-val="d">Le préfet du département</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s1-q3">✓ Exact ! C'est le juge des contentieux de la protection (anciennement juge des tutelles) qui prononce la mesure, sur la base d'un certificat médical circonstancié.</div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="qcm-question" data-section="s1">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q4</span> Parmi ces dispositifs, lequel est une mesure ALTERNATIVE à la protection judiciaire ?</p>
+          <div class="qcm-options" data-correct="d">
+            <div class="qcm-option" data-val="a">La tutelle renforcée</div>
+            <div class="qcm-option" data-val="b">La curatelle simple</div>
+            <div class="qcm-option" data-val="c">La sauvegarde de justice</div>
+            <div class="qcm-option" data-val="d">La mesure d'accompagnement social personnalisé (MASP)</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s1-q4">✓ Exact ! La MASP est une aide contractuelle proposée par le Conseil Départemental, à explorer avant toute mesure judiciaire (principe de subsidiarité).</div>
+        </div>
+
+      </div><!-- /qcm-block -->
+    </article>
+
+
+    <!-- ===================================================================
+         SECTION 2 — SAUVEGARDE DE JUSTICE
+    ==================================================================== -->
+    <article class="course-section" id="sauvegarde">
+      <div class="section-header gold">
+        <div class="section-num">02</div>
+        <div class="section-header-text">
+          <h2>La Sauvegarde de Justice</h2>
+          <p>Mesure provisoire et légère — protection immédiate</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <h3>Définition</h3>
+        <p>
+          La sauvegarde de justice est la <strong>mesure de protection la plus légère</strong>.
+          Elle est provisoire et a pour objectif de protéger rapidement une personne dont les facultés
+          sont momentanément altérées, en attendant une mesure plus adaptée ou le retour à l'autonomie.
+        </p>
+
+        <h3>Qui est concerné ?</h3>
+        <ul>
+          <li>Personne hospitalisée pour troubles psychiatriques ou neurologiques</li>
+          <li>Personne en convalescence suite à un accident (AVC, traumatisme crânien…)</li>
+          <li>Personne en attente d'un jugement de curatelle ou tutelle</li>
+        </ul>
+
+        <h3>Caractéristiques principales</h3>
+        <ul>
+          <li><strong>Durée :</strong> 1 an, renouvelable une fois (2 ans maximum)</li>
+          <li>La personne <strong>conserve l'intégralité de sa capacité juridique</strong></li>
+          <li>Ses actes peuvent être <strong>annulés ou réduits a posteriori</strong> si lésion ou excès</li>
+          <li>Peut être mise en place rapidement par déclaration médicale</li>
+        </ul>
+
+        <div class="callout terrain">
+          <strong><span class="callout-icon">📌</span> Point concret — terrain</strong>
+          M. Alain, 58 ans, a été hospitalisé en urgence pour un AVC. Son équipe médicale sollicite une
+          sauvegarde de justice pour éviter qu'il ne signe des actes importants pendant sa période de
+          vulnérabilité. Sa femme et son fils continuent de gérer les affaires courantes normalement.
+          Dès que M. Alain aura récupéré ses capacités, la mesure sera levée.
+        </div>
+
+        <h3>Deux modes de mise en place</h3>
+        <ul>
+          <li><strong>Par déclaration médicale :</strong> le médecin qui suit la personne (ou le médecin d'un établissement de santé) adresse une déclaration au procureur de la République. Mise en place rapide.</li>
+          <li><strong>Par décision judiciaire :</strong> le juge des contentieux de la protection peut l'ordonner dans l'attente d'une mesure définitive.</li>
+        </ul>
+
+      </div>
+
+      <!-- QCM Section 2 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Section 2</div>
+
+        <!-- Q5 -->
+        <div class="qcm-question" data-section="s2">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q5</span> Quelle est la durée maximale d'une sauvegarde de justice ?</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">6 mois, non renouvelable</div>
+            <div class="qcm-option" data-val="b">1 an maximum, non renouvelable</div>
+            <div class="qcm-option" data-val="c">2 ans maximum (1 an renouvelable une fois)</div>
+            <div class="qcm-option" data-val="d">5 ans comme pour la curatelle</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s2-q5">✓ Exact ! La sauvegarde de justice dure 1 an, renouvelable une seule fois, soit 2 ans au maximum.</div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="qcm-question" data-section="s2">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q6</span> Sous sauvegarde de justice, la personne conserve-t-elle sa capacité juridique ?</p>
+          <div class="qcm-options" data-correct="a">
+            <div class="qcm-option" data-val="a">Oui, elle conserve l'intégralité de sa capacité juridique</div>
+            <div class="qcm-option" data-val="b">Non, elle est représentée par un mandataire pour tous les actes</div>
+            <div class="qcm-option" data-val="c">Seulement pour les actes de la vie courante</div>
+            <div class="qcm-option" data-val="d">Non, elle perd le droit de voter</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s2-q6">✓ Exact ! Sous sauvegarde, la personne est pleinement capable juridiquement — ses actes peuvent simplement être remis en cause a posteriori si lésion ou excès.</div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="qcm-question" data-section="s2">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q7</span> Dans quel cas la sauvegarde de justice est-elle le plus adaptée ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Pour une personne avec un handicap mental sévère depuis l'enfance</div>
+            <div class="qcm-option" data-val="b">Pour une personne hospitalisée après un AVC, en attente de récupération ou d'une mesure définitive</div>
+            <div class="qcm-option" data-val="c">Pour une personne âgée avec des troubles cognitifs sévères et permanents</div>
+            <div class="qcm-option" data-val="d">Pour une personne qui refuse de gérer son budget</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s2-q7">✓ Exact ! La sauvegarde convient aux situations temporaires, comme une hospitalisation post-AVC, où la personne doit être protégée le temps du rétablissement ou en attente d'une décision judiciaire.</div>
+        </div>
+
+      </div>
+    </article>
+
+
+    <!-- ===================================================================
+         SECTION 3 — CURATELLE
+    ==================================================================== -->
+    <article class="course-section" id="curatelle">
+      <div class="section-header teal">
+        <div class="section-num">03</div>
+        <div class="section-header-text">
+          <h2>La Curatelle</h2>
+          <p>Protection partielle — assistance pour les actes importants</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <h3>Définition</h3>
+        <p>
+          La curatelle est une <strong>mesure de protection partielle</strong>. La personne conserve une
+          autonomie dans la vie quotidienne, mais est assistée pour les actes les plus importants
+          (patrimoniaux, juridiques). Elle ne peut pas agir seule pour ces actes : elle doit obtenir
+          l'accord du curateur.
+        </p>
+
+        <h3>Deux formes de curatelle</h3>
+        <ul>
+          <li>
+            <strong>Curatelle simple :</strong> la personne gère seule les actes courants (faire ses courses,
+            prendre un rendez-vous médical). Pour les actes importants (vendre un bien, ouvrir un compte),
+            elle doit être assistée du curateur.
+          </li>
+          <li>
+            <strong>Curatelle renforcée :</strong> le curateur perçoit les ressources de la personne, règle
+            ses dépenses à sa place et lui remet un « argent de poche ». La personne reste autonome pour
+            les actes de la vie courante.
+          </li>
+        </ul>
+
+        <h3>Qui peut être curateur ?</h3>
+        <p>Par ordre de priorité :</p>
+        <ol>
+          <li>En priorité : un membre de la famille (conjoint, enfant, frère/sœur)</li>
+          <li>À défaut : un Mandataire Judiciaire à la Protection des Majeurs (MJPM) — professionnel indépendant ou d'une association</li>
+          <li>Ou un préposé d'établissement (dans certains cas)</li>
+        </ol>
+
+        <div class="callout terrain">
+          <strong><span class="callout-icon">📌</span> Point concret — terrain</strong>
+          Mme Josette, 72 ans, a des troubles cognitifs légers. Elle peut encore faire ses courses, voir ses
+          amis, prendre ses médicaments. Mais elle a failli vendre sa maison à un prix très bas suite à un
+          démarchage frauduleux. Une curatelle renforcée est prononcée. Son fils est désigné curateur. Il
+          perçoit sa pension, paie les charges, et lui remet 300 € par semaine pour ses dépenses personnelles.
+        </div>
+
+        <h3>Durée et révision</h3>
+        <ul>
+          <li>Durée initiale : jusqu'à 5 ans</li>
+          <li>Renouvelable ; peut être modifiée ou levée si la situation évolue</li>
+          <li>Révision obligatoire périodique par le juge</li>
+        </ul>
+
+      </div>
+
+      <!-- QCM Section 3 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Section 3</div>
+
+        <!-- Q8 -->
+        <div class="qcm-question" data-section="s3">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q8</span> Sous curatelle simple, une personne peut-elle signer seule un contrat de bail de location ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Oui, elle peut signer seule tous les actes</div>
+            <div class="qcm-option" data-val="b">Non, elle a besoin de l'accord (co-signature) du curateur</div>
+            <div class="qcm-option" data-val="c">Non, c'est le curateur qui signe à sa place</div>
+            <div class="qcm-option" data-val="d">Oui, uniquement si le curateur est absent</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s3-q8">✓ Exact ! Sous curatelle simple, un bail de location est un acte important qui nécessite l'assistance et la co-signature du curateur — la personne ne peut pas agir seule.</div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="qcm-question" data-section="s3">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q9</span> Quelle est la différence principale entre curatelle simple et curatelle renforcée ?</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">La curatelle renforcée s'applique aux mineurs uniquement</div>
+            <div class="qcm-option" data-val="b">Dans la curatelle renforcée, la personne perd le droit de vote</div>
+            <div class="qcm-option" data-val="c">Dans la curatelle renforcée, le curateur perçoit les revenus et règle les dépenses</div>
+            <div class="qcm-option" data-val="d">La curatelle simple implique la représentation totale par le curateur</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s3-q9">✓ Exact ! Dans la curatelle renforcée, le curateur gère directement les ressources (perception des revenus, règlement des charges) et remet à la personne un argent de poche.</div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="qcm-question" data-section="s3">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q10</span> Qui peut être désigné curateur en PRIORITÉ ?</p>
+          <div class="qcm-options" data-correct="a">
+            <div class="qcm-option" data-val="a">Un membre de la famille (conjoint, enfant, frère/sœur)</div>
+            <div class="qcm-option" data-val="b">Un mandataire judiciaire professionnel (MJPM)</div>
+            <div class="qcm-option" data-val="c">Un éducateur spécialisé de l'établissement</div>
+            <div class="qcm-option" data-val="d">Le directeur de l'établissement médico-social</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s3-q10">✓ Exact ! La loi privilégie la protection au sein de la famille. Ce n'est qu'en l'absence de proche disponible et compétent qu'un MJPM (mandataire professionnel) est désigné.</div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="qcm-question" data-section="s3">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q11</span> Quelle est la durée initiale maximale d'une curatelle ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">2 ans non renouvelables</div>
+            <div class="qcm-option" data-val="b">5 ans, renouvelables</div>
+            <div class="qcm-option" data-val="c">10 ans, non renouvelables</div>
+            <div class="qcm-option" data-val="d">Elle est permanente dès le prononcé</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s3-q11">✓ Exact ! La curatelle est prononcée pour 5 ans maximum, renouvelable après révision par le juge.</div>
+        </div>
+
+      </div>
+    </article>
+
+
+    <!-- ===================================================================
+         SECTION 4 — TUTELLE
+    ==================================================================== -->
+    <article class="course-section" id="tutelle">
+      <div class="section-header violet">
+        <div class="section-num">04</div>
+        <div class="section-header-text">
+          <h2>La Tutelle</h2>
+          <p>Mesure de protection totale — représentation de la personne</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <h3>Définition</h3>
+        <p>
+          La tutelle est la <strong>mesure de protection la plus complète</strong>. Elle est prononcée
+          lorsque la personne ne peut plus du tout prendre soin d'elle-même ni gérer ses affaires.
+          Le tuteur la <strong>représente</strong> et agit à sa place pour tous les actes importants.
+        </p>
+
+        <h3>Fonctionnement</h3>
+        <ul>
+          <li>Le tuteur <strong>représente</strong> la personne (il agit à sa place, signe à sa place)</li>
+          <li>Pour les actes les plus graves (vente immobilière, donation), une <strong>autorisation du juge</strong> est nécessaire</li>
+          <li>La personne reste autonome pour les actes de la vie courante (se nourrir, s'habiller…) dans la mesure du possible</li>
+          <li>Le tuteur <strong>rend compte de sa gestion annuellement</strong> au juge</li>
+        </ul>
+
+        <h3>Droits conservés malgré la tutelle (depuis 2019)</h3>
+        <p>La loi du 23 mars 2019 a apporté des changements majeurs :</p>
+        <ul>
+          <li><strong>Droit de vote :</strong> la personne sous tutelle vote librement (depuis 2019)</li>
+          <li>Droit de se marier ou se pacser (avec autorisation du juge)</li>
+          <li>Droit à une vie affective et sexuelle</li>
+          <li>Droit d'être entendu par le juge</li>
+          <li>Droit à l'information sur sa propre situation</li>
+        </ul>
+
+        <div class="callout terrain">
+          <strong><span class="callout-icon">📌</span> Point concret — terrain</strong>
+          M. Pierre, 45 ans, est en situation de handicap mental sévère suite à un accident de la route
+          à 20 ans. Il vit en foyer de vie. Il ne peut gérer aucune de ses ressources, ni comprendre les
+          documents juridiques qui le concernent. Sa sœur est nommée tutrice. Elle gère son compte
+          bancaire, signe ses contrats, mais Pierre continue à voter aux élections, à choisir ses activités
+          et à entretenir ses relations affectives.
+        </div>
+
+        <h3>Tutelle et conseil de famille</h3>
+        <p>
+          Dans certains cas, un <strong>conseil de famille</strong> peut être constitué pour assister le tuteur
+          dans ses décisions les plus importantes. Ce conseil peut être composé de proches et est présidé par
+          le juge. Il est obligatoire pour certains actes graves (aliénation de biens, placement financier…).
+        </p>
+
+      </div>
+
+      <!-- QCM Section 4 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Section 4</div>
+
+        <!-- Q12 -->
+        <div class="qcm-question" data-section="s4">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q12</span> Depuis quelle loi les personnes sous tutelle peuvent-elles voter ?</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">La loi du 5 mars 2007</div>
+            <div class="qcm-option" data-val="b">La loi du 2 janvier 2002</div>
+            <div class="qcm-option" data-val="c">La loi du 23 mars 2019</div>
+            <div class="qcm-option" data-val="d">Elles n'ont jamais pu voter sous tutelle</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s4-q12">✓ Exact ! Avant 2019, le juge pouvait priver une personne sous tutelle de son droit de vote. La loi du 23 mars 2019 a supprimé cette possibilité : toute personne sous protection peut désormais voter.</div>
+        </div>
+
+        <!-- Q13 -->
+        <div class="qcm-question" data-section="s4">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q13</span> Sous tutelle renforcée, qui agit à la place de la personne pour les actes importants ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Le curateur avec son accord</div>
+            <div class="qcm-option" data-val="b">Le tuteur qui représente la personne</div>
+            <div class="qcm-option" data-val="c">Le juge des contentieux</div>
+            <div class="qcm-option" data-val="d">Le moniteur éducateur de l'établissement</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s4-q13">✓ Exact ! Contrairement à la curatelle (assistance), la tutelle implique la représentation : le tuteur agit à la place de la personne, non avec elle.</div>
+        </div>
+
+        <!-- Q14 -->
+        <div class="qcm-question" data-section="s4">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q14</span> Pour vendre un bien immobilier appartenant à une personne sous tutelle, il faut :</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">L'accord écrit de la personne sous tutelle</div>
+            <div class="qcm-option" data-val="b">Uniquement la signature du tuteur</div>
+            <div class="qcm-option" data-val="c">Une autorisation du juge des contentieux de la protection</div>
+            <div class="qcm-option" data-val="d">L'accord de la MDPH</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s4-q14">✓ Exact ! Les actes les plus graves (ventes immobilières, donations…) nécessitent une autorisation expresse du juge, même quand le tuteur peut généralement agir seul.</div>
+        </div>
+
+      </div>
+    </article>
+
+
+    <!-- ===================================================================
+         SECTION 5 — TABLEAU COMPARATIF
+    ==================================================================== -->
+    <article class="course-section" id="comparatif">
+      <div class="section-header">
+        <div class="section-num">05</div>
+        <div class="section-header-text">
+          <h2>Tableau Comparatif des Trois Mesures</h2>
+          <p>Sauvegarde · Curatelle · Tutelle — vue d'ensemble</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <p>Ce tableau synthétique permet de comparer en un coup d'œil les trois grandes mesures de protection.</p>
+
+        <div style="overflow-x:auto;">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Critères</th>
+                <th>Sauvegarde de justice</th>
+                <th>Curatelle</th>
+                <th>Tutelle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Type de mesure</strong></td>
+                <td>Provisoire / légère</td>
+                <td>Partielle</td>
+                <td>Totale</td>
+              </tr>
+              <tr>
+                <td><strong>Qui décide ?</strong></td>
+                <td>Médecin ou juge</td>
+                <td>Juge des contentieux</td>
+                <td>Juge des contentieux</td>
+              </tr>
+              <tr>
+                <td><strong>Durée</strong></td>
+                <td>1 an (renouvelable 1 fois)</td>
+                <td>5 ans max (renouvelable)</td>
+                <td>5 ans max (renouvelable)</td>
+              </tr>
+              <tr>
+                <td><strong>Capacité juridique</strong></td>
+                <td>Conservée (actes annulables a posteriori)</td>
+                <td>Limitée — assistance pour actes importants</td>
+                <td>Fortement limitée — représentation</td>
+              </tr>
+              <tr>
+                <td><strong>Actes courants</strong></td>
+                <td>Autonome</td>
+                <td>Autonome</td>
+                <td>Représenté par le tuteur</td>
+              </tr>
+              <tr>
+                <td><strong>Actes patrimoniaux</strong></td>
+                <td>Actes annulables</td>
+                <td>Nécessite l'accord du curateur</td>
+                <td>Le tuteur agit à la place</td>
+              </tr>
+              <tr>
+                <td><strong>Droit de vote</strong></td>
+                <td>Oui</td>
+                <td>Oui</td>
+                <td>Oui (depuis 2019)</td>
+              </tr>
+              <tr>
+                <td><strong>Qui protège ?</strong></td>
+                <td>Mandataire, famille, service hospitalier</td>
+                <td>Famille en priorité, puis MJPM</td>
+                <td>Famille en priorité, puis MJPM</td>
+              </tr>
+              <tr>
+                <td><strong>Exemples typiques</strong></td>
+                <td>Hospitalisation, AVC, traitement médical lourd</td>
+                <td>Personne âgée, troubles cognitifs légers</td>
+                <td>Handicap mental sévère, Alzheimer avancé</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout principle" style="margin-top: 24px;">
+          <strong><span class="callout-icon">🔑</span> La règle du spectre</strong>
+          On passe de la mesure la <em>moins contraignante</em> (sauvegarde) à la <em>plus encadrante</em>
+          (tutelle) en fonction du degré d'altération des facultés de la personne.
+          Le juge choisit toujours la mesure la plus légère et la plus adaptée à la situation réelle
+          (principe de proportionnalité).
+        </div>
+
+      </div>
+
+      <!-- QCM Section 5 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Section 5</div>
+
+        <!-- Q15 -->
+        <div class="qcm-question" data-section="s5">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q15</span> Quelle mesure est la seule à pouvoir être mise en place PAR UN MÉDECIN (sans saisine préalable du juge) ?</p>
+          <div class="qcm-options" data-correct="a">
+            <div class="qcm-option" data-val="a">La sauvegarde de justice (par déclaration médicale)</div>
+            <div class="qcm-option" data-val="b">La curatelle simple</div>
+            <div class="qcm-option" data-val="c">La tutelle</div>
+            <div class="qcm-option" data-val="d">L'habilitation familiale</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s5-q15">✓ Exact ! La sauvegarde de justice peut être ouverte par simple déclaration médicale au procureur, sans attendre une audience judiciaire. C'est sa grande spécificité : la rapidité de mise en place.</div>
+        </div>
+
+        <!-- Q16 -->
+        <div class="qcm-question" data-section="s5">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q16</span> Quelle est la différence entre assistance (curatelle) et représentation (tutelle) ?</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">Il n'y a pas de différence, les deux termes sont synonymes</div>
+            <div class="qcm-option" data-val="b">L'assistance implique que le professionnel décide seul</div>
+            <div class="qcm-option" data-val="c">En curatelle, la personne agit avec l'accord du curateur ; en tutelle, le tuteur agit à sa place</div>
+            <div class="qcm-option" data-val="d">La représentation ne s'applique qu'aux actes médicaux</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s5-q16">✓ Exact ! C'est la distinction fondamentale : la curatelle est une co-décision (acte + accord), la tutelle est une substitution (le tuteur agit seul à la place de la personne).</div>
+        </div>
+
+        <!-- Q17 -->
+        <div class="qcm-question" data-section="s5">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q17</span> Parmi les situations suivantes, laquelle justifie le mieux le prononcé d'une TUTELLE plutôt qu'une curatelle ?</p>
+          <div class="qcm-options" data-correct="d">
+            <div class="qcm-option" data-val="a">M. Alain, 60 ans, a des difficultés à gérer son budget suite à un AVC récent mais est en voie de guérison</div>
+            <div class="qcm-option" data-val="b">Mme Josette, 72 ans, a des troubles cognitifs légers et a failli se faire arnaquer</div>
+            <div class="qcm-option" data-val="c">Nathalie, 52 ans, arrête son traitement psychiatrique et prend des décisions financières risquées</div>
+            <div class="qcm-option" data-val="d">Pierre, 45 ans, a un handicap mental sévère : il ne peut ni comprendre les documents juridiques, ni gérer ses ressources</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s5-q17">✓ Exact ! La tutelle s'applique quand la personne ne peut plus du tout gérer ses affaires et nécessite une représentation totale. Les situations A, B, C sont davantage compatibles avec des mesures moins lourdes (sauvegarde ou curatelle).</div>
+        </div>
+
+      </div>
+    </article>
+
+
+    <!-- ===================================================================
+         SECTION 6 — DROITS DES PERSONNES PROTÉGÉES
+    ==================================================================== -->
+    <article class="course-section" id="droits">
+      <div class="section-header">
+        <div class="section-num">06</div>
+        <div class="section-header-text">
+          <h2>Droits des Personnes Protégées</h2>
+          <p>La protection n'efface pas les droits fondamentaux</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <p>
+          Un point fondamental, souvent méconnu des professionnels :
+          <strong>une mesure de protection ne supprime pas les droits de la personne</strong>.
+          Elle les adapte et les encadre.
+        </p>
+
+        <h3>Droits civils et politiques</h3>
+        <ul>
+          <li><strong>Droit de vote :</strong> toujours conservé (depuis 2019, y compris sous tutelle)</li>
+          <li>Droit à la vie privée et familiale</li>
+          <li>Droit à la correspondance</li>
+          <li>Liberté d'aller et venir (sauf mesure spécifique)</li>
+        </ul>
+
+        <h3>Droits liés à la santé</h3>
+        <ul>
+          <li><strong>Droit au consentement aux soins :</strong> la personne donne son accord dans la mesure du possible</li>
+          <li>Droit à l'information médicale</li>
+          <li>Droit au refus de soins (sous certaines conditions)</li>
+        </ul>
+
+        <h3>Droits dans la procédure judiciaire</h3>
+        <ul>
+          <li>Droit d'être entendu par le juge (avant toute décision)</li>
+          <li>Droit d'être représenté par un avocat</li>
+          <li>Droit de contester la mesure de protection</li>
+          <li>Droit à la révision régulière de la mesure</li>
+        </ul>
+
+        <div class="callout principle">
+          <strong><span class="callout-icon">⚖️</span> Principe à retenir</strong>
+          La protection juridique n'est pas une punition. C'est un outil au service de la personne
+          vulnérable. Le professionnel doit toujours chercher à associer la personne protégée à toutes
+          les décisions la concernant, même lorsqu'une mesure est en place.
+          L'objectif final reste toujours l'<strong>autonomie et le bien-être de la personne</strong>.
+        </div>
+
+        <h3>Droits affectifs et intimes</h3>
+        <ul>
+          <li>Droit à une vie affective, sentimentale et sexuelle</li>
+          <li>Droit de se marier ou de conclure un PACS (avec autorisation du juge pour les personnes sous tutelle)</li>
+          <li>Droit de reconnaissance d'un enfant</li>
+        </ul>
+
+        <h3>Concernant le logement</h3>
+        <p>
+          La résidence habituelle d'une personne protégée bénéficie d'une protection renforcée.
+          Elle ne peut être aliénée ou donnée à bail qu'avec l'autorisation du juge. Cette règle vise
+          à protéger la stabilité résidentielle de la personne.
+        </p>
+
+      </div>
+
+      <!-- QCM Section 6 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Section 6</div>
+
+        <!-- Q18 -->
+        <div class="qcm-question" data-section="s6">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q18</span> Une personne sous tutelle a-t-elle le droit d'être entendue par le juge avant qu'une décision soit prise ?</p>
+          <div class="qcm-options" data-correct="a">
+            <div class="qcm-option" data-val="a">Oui, c'est un droit fondamental garanti par la loi</div>
+            <div class="qcm-option" data-val="b">Non, le tuteur représente la personne à toutes les audiences</div>
+            <div class="qcm-option" data-val="c">Seulement si un médecin l'atteste apte à s'exprimer</div>
+            <div class="qcm-option" data-val="d">Uniquement pour la levée de mesure, pas pour le prononcé</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s6-q18">✓ Exact ! Le droit d'être entendu par le juge est un droit fondamental garanti par la loi, quel que soit le type de mesure. La mesure est prononcée POUR la personne, non CONTRE elle.</div>
+        </div>
+
+        <!-- Q19 -->
+        <div class="qcm-question" data-section="s6">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q19</span> Une personne sous curatelle renforcée conserve-t-elle sa liberté de circuler et ses choix de vie quotidienne ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Non, elle doit demander l'autorisation du curateur pour tout déplacement</div>
+            <div class="qcm-option" data-val="b">Oui, la curatelle ne restreint pas la liberté de circuler ni les choix de vie quotidienne</div>
+            <div class="qcm-option" data-val="c">Seulement si le juge l'a expressément prévu dans la décision</div>
+            <div class="qcm-option" data-val="d">Non, le curateur décide de tous les aspects de la vie</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s6-q19">✓ Exact ! La curatelle ne porte que sur les actes patrimoniaux et juridiques importants. La liberté de circuler, les relations sociales, les choix quotidiens restent entièrement libres.</div>
+        </div>
+
+        <!-- Q20 -->
+        <div class="qcm-question" data-section="s6">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q20</span> Quel est l'objectif fondamental d'une mesure de protection juridique ?</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">Punir la personne pour son incapacité à gérer ses affaires</div>
+            <div class="qcm-option" data-val="b">Faciliter le travail des professionnels en leur donnant des pouvoirs de décision</div>
+            <div class="qcm-option" data-val="c">Protéger la personne vulnérable tout en préservant son autonomie et sa dignité</div>
+            <div class="qcm-option" data-val="d">Permettre à la famille de gérer librement le patrimoine de la personne</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s6-q20">✓ Exact ! La protection juridique est un outil au service de la personne, dont l'objectif final reste toujours l'autonomie et le bien-être — jamais la restriction pour elle-même.</div>
+        </div>
+
+      </div>
+    </article>
+
+
+    <!-- ===================================================================
+         SECTION 7 — ACTEURS : MJPM, JUGE, FAMILLE
+    ==================================================================== -->
+    <article class="course-section" id="acteurs">
+      <div class="section-header gold">
+        <div class="section-num">07</div>
+        <div class="section-header-text">
+          <h2>Les Acteurs de la Protection</h2>
+          <p>MJPM, juge des contentieux, famille, médecin habilité</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <h3>Le Juge des contentieux de la protection (JCP)</h3>
+        <p>
+          Depuis la loi du 23 mars 2019, le juge des tutelles est remplacé par le
+          <strong>Juge des contentieux de la protection (JCP)</strong>. Il est compétent pour :
+        </p>
+        <ul>
+          <li>Ouvrir, modifier ou lever une mesure de protection</li>
+          <li>Contrôler la gestion des tuteurs et curateurs</li>
+          <li>Autoriser les actes les plus graves (vente immobilière, mariage sous tutelle…)</li>
+          <li>Entendre la personne protégée avant toute décision</li>
+        </ul>
+
+        <h3>Le Mandataire Judiciaire à la Protection des Majeurs (MJPM)</h3>
+        <p>
+          Le MJPM est un professionnel diplômé (Certificat National de Compétence - CNC) qui exerce
+          des mesures de protection de manière indépendante ou au sein d'une association agréée.
+          Il est désigné par le juge lorsqu'aucun proche ne peut exercer la mesure.
+        </p>
+        <ul>
+          <li><strong>Mandataire individuel :</strong> professionnel libéral agréé</li>
+          <li><strong>Service mandataire :</strong> au sein d'une association (UDAF, ATMP, APAJH…)</li>
+          <li><strong>Préposé d'établissement :</strong> agent d'un établissement médico-social ou hospitalier</li>
+        </ul>
+
+        <div class="callout example">
+          <strong><span class="callout-icon">💡</span> Rôle du MJPM</strong>
+          Le MJPM est soumis à des obligations légales : il tient une comptabilité, rend des comptes
+          annuels au juge, respecte les droits de la personne protégée et est contrôlé régulièrement.
+          Il ne doit pas être confondu avec le travailleur social de l'établissement.
+        </div>
+
+        <h3>La famille</h3>
+        <p>
+          La loi donne priorité à la famille pour exercer les mesures de protection.
+          Cette priorité respecte le principe de subsidiarité et le maintien des liens familiaux.
+          Cependant, la famille peut être écartée si :
+        </p>
+        <ul>
+          <li>Elle n'est pas disponible, compétente ou volontaire</li>
+          <li>Il existe des conflits d'intérêts (exemple : la famille est héritière et a intérêt au patrimoine de la personne)</li>
+          <li>La relation familiale est source de risques pour la personne</li>
+        </ul>
+
+        <h3>Le médecin habilité</h3>
+        <p>
+          Toute demande de mesure de protection doit être accompagnée d'un
+          <strong>certificat médical circonstancié</strong> rédigé par un médecin inscrit sur une liste
+          établie par le procureur de la République. Ce n'est pas le médecin traitant habituel —
+          il s'agit d'un médecin spécialement habilité pour ces évaluations.
+        </p>
+
+      </div>
+
+      <!-- QCM Section 7 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Section 7</div>
+
+        <!-- Q21 -->
+        <div class="qcm-question" data-section="s7">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q21</span> Quel est le professionnel habilité à gérer une mesure de tutelle ou curatelle en l'absence de famille disponible ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">L'éducateur spécialisé référent de la personne</div>
+            <div class="qcm-option" data-val="b">Le Mandataire Judiciaire à la Protection des Majeurs (MJPM)</div>
+            <div class="qcm-option" data-val="c">Le médecin traitant de la personne protégée</div>
+            <div class="qcm-option" data-val="d">L'assistant social du Conseil Départemental</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s7-q21">✓ Exact ! Le MJPM (Mandataire Judiciaire à la Protection des Majeurs) est le professionnel diplômé désigné par le juge pour exercer la mesure lorsqu'aucun proche ne peut le faire.</div>
+        </div>
+
+        <!-- Q22 -->
+        <div class="qcm-question" data-section="s7">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q22</span> Le certificat médical nécessaire pour demander une mesure de protection doit être rédigé par :</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">N'importe quel médecin (médecin traitant suffisant)</div>
+            <div class="qcm-option" data-val="b">Exclusivement un psychiatre hospitalier</div>
+            <div class="qcm-option" data-val="c">Un médecin inscrit sur une liste établie par le procureur de la République</div>
+            <div class="qcm-option" data-val="d">Le directeur médical de l'établissement</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s7-q22">✓ Exact ! Il doit s'agir d'un médecin spécialement habilité, inscrit sur une liste établie par le procureur. Le médecin traitant ordinaire ne suffit pas pour ce type de certificat.</div>
+        </div>
+
+        <!-- Q23 -->
+        <div class="qcm-question" data-section="s7">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q23</span> Dans quel cas la famille peut-elle être écartée pour exercer une mesure de protection ?</p>
+          <div class="qcm-options" data-correct="d">
+            <div class="qcm-option" data-val="a">Jamais : la famille a toujours la priorité absolue</div>
+            <div class="qcm-option" data-val="b">Seulement si la personne protégée le demande expressément</div>
+            <div class="qcm-option" data-val="c">Uniquement pour la tutelle, pas pour la curatelle</div>
+            <div class="qcm-option" data-val="d">En cas d'indisponibilité, d'incompétence, de conflit d'intérêts ou de risque pour la personne</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s7-q23">✓ Exact ! La priorité familiale n'est pas absolue. Le juge peut désigner un MJPM si la famille présente un conflit d'intérêts, est indisponible, ou si la relation est source de risques pour la personne.</div>
+        </div>
+
+      </div>
+    </article>
+
+
+    <!-- ===================================================================
+         SECTION 8 — RÔLE DU MONITEUR ÉDUCATEUR
+    ==================================================================== -->
+    <article class="course-section" id="moniteur">
+      <div class="section-header teal">
+        <div class="section-num">08</div>
+        <div class="section-header-text">
+          <h2>Rôle du Moniteur Éducateur</h2>
+          <p>Accompagnement quotidien — ni mandataire ni substitut judiciaire</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <p>
+          Le moniteur éducateur <strong>n'est pas mandataire judiciaire</strong>. Il n'a pas de rôle
+          légal dans la gestion de la mesure. Mais il joue un rôle essentiel dans l'accompagnement quotidien.
+        </p>
+
+        <h3>Ce que fait le moniteur éducateur</h3>
+        <ul>
+          <li>Observer et repérer les signes de vulnérabilité (isolement, dépendance accrue, décisions inadaptées)</li>
+          <li>Informer la personne sur ses droits et sur la mesure qui la concerne</li>
+          <li>Maintenir le lien avec le tuteur ou curateur</li>
+          <li>Soutenir l'autonomie dans les actes du quotidien</li>
+          <li>Veiller au respect de la dignité de la personne</li>
+          <li>Alerter l'équipe ou le mandataire en cas de difficulté</li>
+        </ul>
+
+        <h3>Ce que ne fait PAS le moniteur éducateur</h3>
+        <ul>
+          <li>Prendre des décisions à la place du mandataire</li>
+          <li>Gérer les ressources financières de la personne</li>
+          <li>Se substituer au juge ou à l'autorité judiciaire</li>
+          <li>Décider seul de demander une mesure de protection</li>
+          <li>Agir à la place de la personne sans son consentement (hors urgence vitale)</li>
+        </ul>
+
+        <div class="callout example">
+          <strong><span class="callout-icon">💡</span> Situation professionnelle concrète</strong>
+          Vous êtes éducateur dans un foyer de vie. Vous remarquez que Mohamed, 38 ans, sous curatelle
+          renforcée, dépense tout son argent de poche en deux jours et se retrouve sans rien.
+          Vous ne pouvez pas gérer son argent. En revanche, vous pouvez : en parler avec lui, chercher
+          à comprendre pourquoi, l'aider à faire un budget, en informer le curateur, proposer un
+          accompagnement éducatif budgétaire.
+        </div>
+
+        <h3>La posture professionnelle</h3>
+        <p>
+          Le moniteur éducateur se situe dans une posture d'<strong>accompagnement et de soutien</strong>,
+          jamais de substitution. Il respecte la personne dans sa singularité, sans paternalisme,
+          en tenant compte à la fois de sa vulnérabilité et de ses droits.
+        </p>
+        <p>
+          La mesure de protection ne change pas la nature de la relation éducative :
+          elle appelle au contraire une vigilance renforcée sur la question du
+          <strong>consentement, de l'autodétermination et de la dignité</strong>.
+        </p>
+
+      </div>
+
+      <!-- QCM Section 8 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Section 8</div>
+
+        <!-- Q24 -->
+        <div class="qcm-question" data-section="s8">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q24</span> Le moniteur éducateur peut-il gérer directement les finances d'une personne sous tutelle ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Oui, si le tuteur lui délègue cette tâche</div>
+            <div class="qcm-option" data-val="b">Non, c'est le rôle exclusif du tuteur (ou MJPM)</div>
+            <div class="qcm-option" data-val="c">Oui, en cas d'absence momentanée du tuteur</div>
+            <div class="qcm-option" data-val="d">Oui, uniquement pour les petits achats du quotidien</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s8-q24">✓ Exact ! La gestion des ressources financières est le rôle exclusif du mandataire (tuteur ou curateur). Le moniteur éducateur ne peut pas s'y substituer, même ponctuellement.</div>
+        </div>
+
+        <!-- Q25 -->
+        <div class="qcm-question" data-section="s8">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q25</span> Parmi ces actions, laquelle RELÈVE bien du rôle du moniteur éducateur ?</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">Signer un document administratif à la place de la personne</div>
+            <div class="qcm-option" data-val="b">Décider seul de l'opportunité d'une mesure de protection</div>
+            <div class="qcm-option" data-val="c">Observer, consigner les signes de vulnérabilité et en référer à l'équipe</div>
+            <div class="qcm-option" data-val="d">Percevoir et redistribuer les revenus de la personne</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s8-q25">✓ Exact ! Observer, consigner et alerter sont au cœur du rôle éducatif. C'est par la transmission aux professionnels compétents (équipe, MJPM, juge) que le ME remplit sa mission de protection indirecte.</div>
+        </div>
+
+        <!-- Q26 -->
+        <div class="qcm-question" data-section="s8">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q26</span> Face à une personne sous curatelle qui dépense tout son argent de poche en deux jours, le ME doit en priorité :</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Confisquer l'argent restant pour le protéger</div>
+            <div class="qcm-option" data-val="b">Dialoguer avec la personne, comprendre la situation, en informer le curateur et proposer un accompagnement budgétaire éducatif</div>
+            <div class="qcm-option" data-val="c">Ne rien faire : ce n'est pas son rôle</div>
+            <div class="qcm-option" data-val="d">Contacter directement le juge pour modifier la mesure</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s8-q26">✓ Exact ! Le ME agit dans sa zone de compétence : le dialogue, l'accompagnement éducatif, et la transmission d'information aux mandataires compétents (curateur). Il ne gère pas l'argent mais aide la personne à développer des compétences.</div>
+        </div>
+
+      </div>
+    </article>
+
+
+    <!-- ===================================================================
+         SECTION 9 — CAS PRATIQUE : NATHALIE
+    ==================================================================== -->
+    <article class="course-section" id="cas-pratique">
+      <div class="section-header violet">
+        <div class="section-num">09</div>
+        <div class="section-header-text">
+          <h2>Cas Pratique : le cas Nathalie</h2>
+          <p>Analyse guidée d'une situation complexe</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <h3>Situation de départ</h3>
+        <div class="callout terrain">
+          <strong><span class="callout-icon">📋</span> Situation clinique</strong>
+          Nathalie a 52 ans. Elle est suivie depuis 3 ans dans un établissement médico-social où vous
+          travaillez comme moniteur éducateur. Elle souffre d'une maladie bipolaire stabilisée par
+          traitement médicamenteux.
+          <br><br>
+          Depuis quelques mois, vous observez des changements inquiétants :
+          <ul style="margin-top:8px; padding-left:1.2em;">
+            <li>Elle a arrêté son traitement « parce qu'elle se sent mieux »</li>
+            <li>Elle a répondu à plusieurs arnaques en ligne et perdu 1 500 € en 2 mois</li>
+            <li>Elle envisage de quitter son logement HLM pour « partir vivre à la campagne » avec un homme rencontré sur internet il y a 3 semaines</li>
+            <li>Sa famille (son frère) est inquiète mais impuissante</li>
+            <li>Nathalie dit qu'elle « n'a besoin de personne » et refuse toute aide</li>
+          </ul>
+          <br>
+          Son psychiatre confirme par écrit que ses capacités de discernement sont actuellement altérées.
+        </div>
+
+        <h3>Analyse : quelle mesure est la plus adaptée ?</h3>
+        <p>La <strong>curatelle renforcée</strong> semble la mesure la plus adaptée :</p>
+        <ul>
+          <li><strong>Nécessité :</strong> Les pertes financières, l'arrêt du traitement, les décisions précipitées montrent une altération réelle des facultés.</li>
+          <li><strong>Subsidiarité :</strong> La famille est impuissante, aucune autre mesure (MASP, procuration) ne suffit à protéger Nathalie.</li>
+          <li><strong>Proportionnalité :</strong> La curatelle renforcée est moins intrusive que la tutelle. Nathalie conserve son autonomie pour les actes courants.</li>
+        </ul>
+        <p>
+          La <em>tutelle serait disproportionnée</em> si Nathalie peut encore gérer sa vie quotidienne de base.
+          La <em>sauvegarde serait insuffisante</em> car la situation n'est pas temporaire.
+        </p>
+
+        <h3>Procédure</h3>
+        <p>Plusieurs acteurs peuvent initier la demande :</p>
+        <ul>
+          <li>Nathalie elle-même (même si elle refuse aujourd'hui)</li>
+          <li>Son frère (proche)</li>
+          <li>Son psychiatre (via signalement au procureur)</li>
+          <li>L'établissement (via la direction, qui peut alerter le procureur)</li>
+        </ul>
+        <p>
+          Procédure : dépôt d'une requête auprès du juge des contentieux de la protection, accompagnée
+          d'un certificat médical circonstancié d'un médecin habilité. Le juge convoque Nathalie, l'entend,
+          et rend sa décision.
+        </p>
+
+        <h3>Droits de Nathalie / refus d'aide</h3>
+        <p>
+          Nathalie a le droit de refuser l'aide. Ce refus doit être respecté dans la mesure du possible.
+          MAIS : si ses facultés sont avérément altérées, la protection peut être prononcée par le juge
+          même sans son accord. Ses droits dans cette situation :
+        </p>
+        <ul>
+          <li>Être entendue par le juge avant toute décision</li>
+          <li>Être représentée par un avocat</li>
+          <li>Contester la mesure</li>
+          <li>Conserver ses droits civiques (voter, etc.)</li>
+          <li>Être informée de toutes les décisions la concernant</li>
+        </ul>
+
+        <div class="callout principle">
+          <strong><span class="callout-icon">⚖️</span> Point essentiel</strong>
+          La mesure est prononcée POUR elle, non CONTRE elle. La protection judiciaire ne punit pas ;
+          elle intervient pour protéger une personne dont les facultés de discernement sont altérées.
+        </div>
+
+        <h3>Impact d'une curatelle renforcée pour Nathalie</h3>
+        <p>Avec une curatelle renforcée :</p>
+        <ul>
+          <li>Le curateur perçoit la pension de Nathalie et règle ses charges (loyer, factures, soins)</li>
+          <li>Nathalie reçoit un argent de poche défini par le curateur</li>
+          <li>Elle ne peut plus engager des dépenses importantes seule</li>
+          <li>Elle reste libre de ses déplacements, de ses choix de vie quotidienne, de ses relations</li>
+          <li>Le mariage ou le PACS nécessitera l'autorisation du juge</li>
+          <li>Son logement HLM est protégé : elle ne peut pas le quitter sans accord</li>
+        </ul>
+        <p>
+          <strong>Le rôle du moniteur éducateur reste crucial :</strong> maintenir l'autonomie dans les actes
+          du quotidien, la soutenir dans son rapport au curateur, veiller à sa dignité.
+        </p>
+
+      </div>
+
+      <!-- QCM Section 9 -->
+      <div class="qcm-block">
+        <div class="qcm-title">Questions de compréhension — Cas Pratique</div>
+
+        <!-- Q27 -->
+        <div class="qcm-question" data-section="s9">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q27</span> Dans le cas de Nathalie, pourquoi la sauvegarde de justice serait-elle insuffisante ?</p>
+          <div class="qcm-options" data-correct="c">
+            <div class="qcm-option" data-val="a">Parce que Nathalie est trop jeune pour en bénéficier</div>
+            <div class="qcm-option" data-val="b">Parce que la sauvegarde ne permet pas de protéger les biens</div>
+            <div class="qcm-option" data-val="c">Parce que la situation n'est pas temporaire et nécessite un suivi prolongé</div>
+            <div class="qcm-option" data-val="d">Parce qu'elle n'est pas hospitalisée</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s9-q27">✓ Exact ! La sauvegarde est une mesure provisoire (2 ans max), adaptée aux situations temporaires. La maladie bipolaire déstabilisée de Nathalie nécessite un accompagnement durable, ce que seule la curatelle ou tutelle peut offrir.</div>
+        </div>
+
+        <!-- Q28 -->
+        <div class="qcm-question" data-section="s9">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q28</span> Si Nathalie refuse l'aide, peut-on malgré tout lui imposer une mesure de protection ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Non, le consentement de la personne est toujours obligatoire</div>
+            <div class="qcm-option" data-val="b">Oui, si ses facultés de discernement sont avérément altérées, le juge peut prononcer la mesure même sans son accord</div>
+            <div class="qcm-option" data-val="c">Oui, mais uniquement avec l'accord de la famille</div>
+            <div class="qcm-option" data-val="d">Non, jamais : le refus est un droit absolu</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s9-q28">✓ Exact ! Lorsque les facultés de discernement sont altérées (attesté par un certificat médical), la protection peut être décidée par le juge même si la personne refuse. C'est la raison d'être de la protection judiciaire.</div>
+        </div>
+
+        <!-- Q29 -->
+        <div class="qcm-question" data-section="s9">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q29</span> Avec une curatelle renforcée, Nathalie pourrait-elle décider seule de quitter son logement HLM ?</p>
+          <div class="qcm-options" data-correct="b">
+            <div class="qcm-option" data-val="a">Oui, la liberté de résidence est toujours garantie sans restriction</div>
+            <div class="qcm-option" data-val="b">Non, l'aliénation du bail (quitter le logement) nécessite l'accord du curateur et/ou du juge</div>
+            <div class="qcm-option" data-val="c">Oui, car la curatelle ne porte que sur les finances</div>
+            <div class="qcm-option" data-val="d">Seulement si son frère donne son accord</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s9-q29">✓ Exact ! Le logement habituel d'une personne protégée bénéficie d'une protection spéciale. Son aliénation ou abandon nécessite l'accord du mandataire et/ou du juge, pour éviter des décisions irréversibles prises dans un état altéré.</div>
+        </div>
+
+        <!-- Q30 -->
+        <div class="qcm-question" data-section="s9">
+          <p class="qcm-question-text"><span class="qcm-question-num">Q30</span> Les 3 principes fondamentaux qui encadrent le prononcé d'une mesure de protection sont :</p>
+          <div class="qcm-options" data-correct="a">
+            <div class="qcm-option" data-val="a">Nécessité, subsidiarité, proportionnalité</div>
+            <div class="qcm-option" data-val="b">Urgence, tutelle, contrôle</div>
+            <div class="qcm-option" data-val="c">Liberté, égalité, fraternité</div>
+            <div class="qcm-option" data-val="d">Consentement, assistance, représentation</div>
+          </div>
+          <div class="qcm-feedback correct-fb" id="fb-s9-q30">✓ Exact ! Les trois piliers de la loi du 5 mars 2007 : nécessité (la mesure est indispensable), subsidiarité (aucune autre solution ne suffit), proportionnalité (la mesure est adaptée au degré d'altération).</div>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- ===================================================================
+         BOUTON PDF — VISIBLE UNIQUEMENT À 100%
+    ==================================================================== -->
+    <div class="pdf-btn-wrap" id="pdfBtnWrap">
+      <p style="margin-bottom:14px; font-size:.95rem; color:#555;">
+        🎉 Félicitations ! Vous avez validé toutes les questions. Vous pouvez télécharger le cours complet en PDF.
+      </p>
+      <button class="pdf-btn" onclick="generatePDF()">
+        <span class="pdf-btn-icon">⬇</span> Télécharger le cours en PDF
+      </button>
+    </div>
+
+  </main><!-- /main-content -->
+
+  <!-- =====================================================================
+       FOOTER
+  ====================================================================== -->
+  <footer>
+    <strong>Protection Juridique des Majeurs</strong> — Module de formation IRTS<br>
+    Loi du 5 mars 2007 &middot; Réforme du 23 mars 2019 &middot; Campus Social Formation
+  </footer>
+
+
+  <!-- =====================================================================
+       JAVASCRIPT — QCM, PROGRESSION, PDF
+  ====================================================================== -->
+  <script>
+    // =====================================================================
+    // CONFIGURATION ET ÉTAT GLOBAL
+    // =====================================================================
+
+    /**
+     * Compteurs pour la barre de progression.
+     * On identifie chaque question par un ID unique (index dans le DOM).
+     */
+    let totalQuestions = 0;   // Total de questions dans tout le site
+    let answeredQuestions = 0; // Nombre de questions correctement répondues
+
+    // =====================================================================
+    // INITIALISATION DES QCM
+    // =====================================================================
+
+    /**
+     * Initialise tous les blocs QCM présents dans la page.
+     * Attache les gestionnaires de clic sur chaque option.
+     */
+    function initQCM() {
+      const allQuestions = document.querySelectorAll('.qcm-question');
+      totalQuestions = allQuestions.length;
+
+      allQuestions.forEach((questionEl, qIndex) => {
+        const optionsContainer = questionEl.querySelector('.qcm-options');
+        const correctVal = optionsContainer.dataset.correct;
+        const options = optionsContainer.querySelectorAll('.qcm-option');
+
+        options.forEach(option => {
+          option.addEventListener('click', () => {
+            handleOptionClick(option, optionsContainer, correctVal, questionEl, qIndex);
+          });
+        });
+      });
+
+      updateProgressBar();
+    }
+
+    // =====================================================================
+    // GESTION DU CLIC SUR UNE OPTION
+    // =====================================================================
+
+    /**
+     * Gère le clic sur une option de QCM.
+     * - Si déjà validé (locked), ne fait rien.
+     * - Si mauvaise réponse : affiche fond rouge sur l'option cliquée.
+     * - Si bonne réponse : affiche fond vert, verrouille, met à jour la progression.
+     */
+    function handleOptionClick(option, optionsContainer, correctVal, questionEl, qIndex) {
+      // Question déjà validée → on ne fait rien
+      if (optionsContainer.dataset.validated === 'true') return;
+
+      // Option déjà marquée incorrecte → on ne re-clique pas dessus
+      if (option.classList.contains('wrong')) return;
+
+      const selectedVal = option.dataset.val;
+
+      if (selectedVal === correctVal) {
+        // ✅ Bonne réponse
+        option.classList.add('correct', 'locked');
+
+        // Verrouiller toutes les autres options
+        optionsContainer.querySelectorAll('.qcm-option').forEach(opt => {
+          opt.classList.add('locked');
+        });
+
+        // Marquer comme validé
+        optionsContainer.dataset.validated = 'true';
+
+        // Afficher le feedback
+        const feedbackId = 'fb-' + questionEl.closest('.course-section').id + '-q' + getQuestionNumber(questionEl);
+        const feedback = document.getElementById(feedbackId);
+        if (feedback) {
+          feedback.classList.add('show');
+        }
+
+        // Incrémenter le compteur et mettre à jour la barre
+        answeredQuestions++;
+        updateProgressBar();
+
+      } else {
+        // ❌ Mauvaise réponse
+        option.classList.add('wrong', 'locked');
+        // Animation légère pour signaler l'erreur
+        option.style.animation = 'shake 0.3s ease';
+        setTimeout(() => { option.style.animation = ''; }, 300);
+      }
+    }
+
+    /**
+     * Extrait le numéro de question depuis le texte du span .qcm-question-num
+     */
+    function getQuestionNumber(questionEl) {
+      const numSpan = questionEl.querySelector('.qcm-question-num');
+      if (!numSpan) return '';
+      return numSpan.textContent.replace('Q', '');
+    }
+
+    // =====================================================================
+    // BARRE DE PROGRESSION
+    // =====================================================================
+
+    /**
+     * Met à jour la barre de progression et le pourcentage affiché.
+     * Affiche le bouton PDF quand 100% est atteint.
+     */
+    function updateProgressBar() {
+      const pct = totalQuestions > 0
+        ? Math.round((answeredQuestions / totalQuestions) * 100)
+        : 0;
+
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressPct').textContent = pct + ' %';
+
+      // Mise à jour de l'attribut ARIA
+      const progressBar = document.querySelector('.progress-bar-wrap');
+      progressBar.setAttribute('aria-valuenow', pct);
+
+      // Afficher le bouton PDF si 100%
+      if (pct === 100) {
+        document.getElementById('pdfBtnWrap').classList.add('visible');
+        // Scroll doux vers le bouton PDF
+        setTimeout(() => {
+          document.getElementById('pdfBtnWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 400);
+      }
+    }
+
+    // =====================================================================
+    // GÉNÉRATION PDF VIA window.print()
+    // =====================================================================
+
+    /**
+     * Déclenche la génération du PDF via l'impression navigateur.
+     * Les styles @media print (définis en CSS) formatent le document.
+     */
+    function generatePDF() {
+      window.print();
+    }
+
+    // =====================================================================
+    // ANIMATION SHAKE (CSS en JS pour les mauvaises réponses)
+    // =====================================================================
+    const shakeStyle = document.createElement('style');
+    shakeStyle.textContent = `
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%       { transform: translateX(-5px); }
+        60%       { transform: translateX(5px); }
+        80%       { transform: translateX(-3px); }
+      }
+    `;
+    document.head.appendChild(shakeStyle);
+
+    // =====================================================================
+    // DÉMARRAGE
+    // =====================================================================
+    document.addEventListener('DOMContentLoaded', initQCM);
+  </script>
+
+</body>
+</html>
